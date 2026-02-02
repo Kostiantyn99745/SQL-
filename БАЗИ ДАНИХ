@@ -1,0 +1,154 @@
+Створення БД, таблиць та робота з ними
+_________________________________________
+
+
+CREATE DATABASE `test`; 
+DROP DATABASE `test`;
+
+CREATE TABLE `users`( 
+   id INT(5) NOT NULL AUTO_INCREMENT,
+   PRIMARY KEY(id),
+   name VARCHAR(20), 
+   email VARCHAR(30), 
+   bio TEXT, 
+   pass DATE
+)
+
+DROP TABLE `users`;
+
+ALTER TABLE `users` ADD `work` VARCHAR(60);     - додати стовбець
+ALTER TABLE `users` DROP COLUMN `work`;   -- видалити стовбець
+_____________________________________________________________________________________________
+
+ Додавання та оновлення записів у БД
+_______________________________________________
+
+INSERT INTO `users`(name, email,bio,pass) VALUES ('уan', 'уan@maill.com', 'Some text', '12345'); 
+
+INSERT INTO `users`(name, email,bio,pass) VALUES 
+('John', 'John@maill.com', 'Some text','12345'), 
+('Alex', 'Alex@maill.com','text 1',SHA1('12345')), 
+('George', 'George@maill.com','text 2',SHA1('9999')); 
+
+UPDATE `users`SET `name`= 'new name' WHERE `id`= 1;
+UPDATE `users`SET `name`= 'new name', `bio`= 'new text' WHERE `id`= 1;
+UPDATE `users`SET `email`= 'new@mail.com' WHERE `email` IS NULL;
+UPDATE `users`SET `email`= 'new@mail.com' WHERE `id` <> 2;
+
+MD5 -- SHA1 -- функції для хешування паролів
+
+UPDATE `people` SET `pass` = '123456' WHERE `people`.`id` = 1;
+
+ALTER TABLE `users` CHANGE `pass` `pass` VARCHAR(66); 
+
+UPDATE `people` SET `pass` = '123456' WHERE `people`.`id` = 1; ---- оновити рядок ---- UPDATE `people` SET `work` = 'gar' WHERE `id` = 2;
+
+ALTER TABLE `users` CHANGE `pass` `pass` VARCHAR(100) NOT NULL ; -- не можна буде вказати пусті значення.
+
+DELETE FROM `users` WHERE `users`.`id` = 2;
+_______________________________________________________________________________________________________________
+
+ Видалення даних із БД
+________________________________
+
+CREATE TABLE `test`( 
+   id INT(5) NOT NULL AUTO_INCREMENT,
+   PRIMARY KEY(id), 
+   info TEXT, 
+   dop_text TEXT
+)
+
+INSERT INTO `test`(info,dop_text) VALUES 
+   ('Some 1','Some new snfo 1'),
+   ('Some 2','Some new snfo 2'),
+   ('Some 3','Some new snfo 3'),
+   ('Some 4','Some new snfo 4');
+
+DELETE FROM `test` --- видаляє усі записи в таблиці
+TRUNCATE `test` --- видаляє повністю все онуляє значення id
+DELETE FROM `test` WHERE id = 2 ;
+DELETE FROM `test` WHERE info = 'Some 1' OR id >= 4 ;
+DELETE FROM `test` WHERE id > 3 AND info = 'Some 3';
+DELETE FROM `test` WHERE id > 2 AND info = 'Some 2';
+______________________________________________________________________________________________________________
+
+Вибірка даних із БД. Where, Order, Limit
+____________________________________________
+
+SELECT * FROM `users`      -----------   показує повністю всі записи в таблиці
+SELECT `id`, `name` FROM `users`;
+SELECT `id`, `name`, `pass` FROM `users`;
+SELECT `id`, `name`, `pass` FROM `users` WHERE `id` > 3 AND `name` = 'john' ;
+SELECT * FROM `users` WHERE `id` > 3 AND `name` = 'Alex';
+SELECT DISTINCT `name` FROM `users`WHERE `id` > 3 OR `bio` IS NOT NULL; 
+SELECT DISTINCT `name` FROM `users`WHERE `id` > 3 OR `bio` IS NOT NULL LIMIT 2 ;
+SELECT * FROM`users` WHERE `id` > 3 OR `bio` IS NOT NULL ORDER BY `id` ASC LIMIT 1,3;
+SELECT * FROM`users` WHERE `id` > 3 OR `bio` IS NOT NULL ORDER BY `id` DESC LIMIT 1,3;
+SELECT * FROM `users` WHERE `id` BETWEEN 3 AND 6 ;
+SELECT * FROM `test` WHERE `id` IN(2, 4, 3);
+SELECT * FROM `users` WHERE `name` LIKE 'Alex'; -- все що має слово 'Alex'
+SELECT * FROM `users` WHERE `name` LIKE '%lex%'; --- вибірка словосполучення
+SELECT * FROM `users` WHERE `name` NOT LIKE '%lex%';
+_____________________________________________________________________________________________________________
+
+ Створення індексів та робота з ними
+____________________________________________
+
+CREATE INDEX nIndex ON people (name); -- додавати індекс якщо дуже потрібно для пошуку.
+
+SELECT * FROM `people` WHERE `name`= 'Alex';
+SELECT * FROM `people` WHERE `name`= 'Jan';
+
+DROP INDEX nIndex ON `people`; =================== видалити індекс.
+
+CREATE TABLE `shop`( 
+   id INT NOT NULL AUTO_INCREMENT,
+   PRIMARY KEY(id), 
+   title VARCHAR(100), 
+   prise INT(3)
+)
+
+CREATE TABLE `orders`( 
+   id INT NOT NULL AUTO_INCREMENT,
+   PRIMARY KEY(id), 
+   orderNumber INT(4),
+   shopId INT,
+   peopleId INT,
+   date DATETIME DEFAULT CURRENT_TIMESTAMP,
+   FOREIGN KEY (shopId) REFERENCES shop(id),
+   FOREIGN KEY (peopleId) REFERENCES people(id)
+)
+
+___________________________________________________________________________________________________________________________
+
+    Об'єднання даних. Join (Inner, Left, Right)
+
+
+INSERT INTO `shop` (`title`, `prise`) VALUES
+   ('PS5', 500),
+   ('Apple Watch', 300),
+   ('TV', 550),
+   ('Xbox', 500);
+
+INSERT INTO `orders` (`orderNumber`, `shopId`, `peopleId`) VALUES
+   (100,2,3),
+   (101,3,4),
+   (102,1,1),
+   (103,4,2);
+
+SELECT orders.orderNumber, people.name,people.email FROM orders
+JOIN people ON orders.peopleId = people.id
+ORDER BY orders.orderNumber DESC
+
+SELECT orders.orderNumber,shop.title, people.name,people.email FROM orders
+JOIN people ON orders.peopleId = people.id
+JOIN shop ON orders.shopId = shop.id
+ORDER BY orders.orderNumber DESC;
+
+SELECT orders.orderNumber AS 'Номер замовлення',shop.title, people.name,people.email FROM orders
+JOIN people ON orders.peopleId = people.id
+JOIN shop ON orders.shopId = shop.id
+ORDER BY orders.orderNumber DESC;
+______________________________________________________________________________________________________________________________________________
+
+     Псевдоніми, функції та Group By
